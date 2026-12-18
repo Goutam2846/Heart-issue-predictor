@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Health AI | Predictor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --glass: rgba(17, 25, 40, 0.78);
+      --field-bg: rgba(30, 41, 59, 0.65);
+      --input-bg: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #06b6d4;
+      --accent-2: #6366f1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.22), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.25), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      padding: 34px 16px 48px;
+    }
+
+    .wrapper {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      margin: 0 auto 18px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 520px;
+    }
+
+    .chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Frosted Dark Glass Card */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Result Banner */
+    .result {
+      padding: 20px 22px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-low {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+    }
+
+    .result-high {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+    }
+
+    .result-neutral {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    .result-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .bar-bg {
+      background: rgba(255, 255, 255, 0.12);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    /* Dark Input Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      background: var(--field-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .field:focus-within {
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    /* Hover Tooltip */
+    .tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: help;
+      flex-shrink: 0;
+    }
+
+    .tip-text {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: 135%;
+      right: 0;
+      width: 225px;
+      background: #020617;
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.76rem;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      z-index: 30;
+    }
+
+    .tip:hover .tip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 9px;
+      font-size: 0.94rem;
+      background: var(--input-bg);
+      color: #f8fafc;
+      outline: none;
+    }
+
+    select option {
+       input[type="number"]::-webkit-inner-spin-button,
+ input[type="number"]::-webkit-outer-spin-button {
+   -webkit-appearance: none;
+   margin: 0;
+ }
+
+ input[type="number"] {
+   -moz-appearance: textfield;
+   appearance: textfield;
+ }
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-predict {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #ffffff;
+      border: none;
+      padding: 13px 32px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(6, 182, 212, 0.3);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-predict:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(99, 102, 241, 0.42);
+    }
+
+    .btn-reset {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .error {
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 22px;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  {% set field_info = {
+    'Age': ('Age (Years)', 'Patient age in years.'),
+    'Sex': ('Sex', 'Biological sex (M = Male, F = Female).'),
+    'ChestPainType': ('Chest Pain Type', 'TA: Typical Angina, ATA: Atypical Angina, NAP: Non-Anginal Pain, ASY: Asymptomatic.'),
+    'RestingBP': ('Resting BP (mm Hg)', 'Resting Blood Pressure measured on admission.'),
+    'Cholesterol': ('Cholesterol (mg/dL)', 'Serum cholesterol level in mg/dL.'),
+    'FastingBS': ('Fasting Blood Sugar', 'Whether fasting blood sugar is above 120 mg/dL (Yes / No).'),
+    'RestingECG': ('Resting ECG', 'Resting Electrocardiogram: Normal, ST-T Wave Abnormality, or Left Ventricular Hypertrophy (LVH).'),
+    'MaxHR': ('Max Heart Rate (bpm)', 'Maximum Heart Rate achieved during exercise (60–202).'),
+    'ExerciseAngina': ('Exercise-Induced Angina', 'Chest pain triggered by exercise (Yes / No).'),
+    'Oldpeak': ('Oldpeak (ST Depression)', 'ST depression induced by exercise relative to rest.'),
+    'ST_Slope': ('ST Segment Slope', 'Slope of the peak exercise ST segment on ECG (Upsloping, Flat, or Downsloping).')
+  } %}
+
+  {% set option_labels = {
+    'M': 'Male (M)',
+    'F': 'Female (F)',
+    'TA': 'Typical Angina (TA)',
+    'ATA': 'Atypical Angina (ATA)',
+    'NAP': 'Non-Anginal Pain (NAP)',
+    'ASY': 'Asymptomatic — No Pain (ASY)',
+    'Normal': 'Normal ECG (Normal)',
+    'ST': 'ST-T Wave Abnormality (ST)',
+    'LVH': 'Left Ventricular Hypertrophy (LVH)',
+    'Y': 'Yes (Y)',
+    'N': 'No (N)',
+    'Up': 'Upsloping (Up)',
+    'Flat': 'Flat (Flat)',
+    'Down': 'Downsloping (Down)'
+  } %}
+
+  <div class="wrapper">
+    <header class="header">
+      <div class="pill">🩺 AI Health Risk Assessment</div>
+      <h1>Heart Health Predictor</h1>
+      <p>Instant cardiovascular risk screening powered by a Kaggle-trained Random Forest model.</p>
+      <div class="chips">
+        <span class="chip">⚡ Random Forest ML</span>
+        <span class="chip">📊 {{ features | length }} Clinical Inputs</span>
+        <span class="chip">🐍 Python + Flask</span>
+      </div>
+    </header>
+
+    <main class="card">
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      {% if prediction is not none %}
+        {% set is_high_risk = prediction in ['1', 'Malignant', 'Yes', 'True'] %}
+        {% set is_low_risk = prediction in ['0', 'Benign', 'No', 'False'] %}
+        {% if target_name == 'HeartDisease' %}
+          {% set display_pred = 'High Risk — Heart Disease Indicators Detected' if prediction == '1' else ('Low Risk — No Heart Disease Detected' if prediction == '0' else prediction) %}
+        {% else %}
+          {% set display_pred = prediction %}
+        {% endif %}
+
+        <div class="result {{ 'result-high' if is_high_risk else ('result-low' if is_low_risk else 'result-neutral') }}">
+          <div class="result-title">
+            {{ '🚨' if is_high_risk else ('✅' if is_low_risk else '📊') }}
+            {{ display_pred }}
+          </div>
+
+          {% if probabilities %}
+            <div class="bars">
+              {% for cls, pct in probabilities %}
+                {% if target_name == 'HeartDisease' %}
+                  {% set cls_label = 'Heart Disease Risk' if cls == '1' else ('No Heart Disease' if cls == '0' else cls) %}
+                {% else %}
+                  {% set cls_label = cls %}
+                {% endif %}
+                <div>
+                  <div class="bar-meta">
+                    <span>{{ cls_label }}</span>
+                    <span>{{ pct }}%</span>
+                  </div>
+                  <div class="bar-bg">
+                    <div class="bar-fill" data-width="{{ pct }}"></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <form method="POST" action="/">
+        <div class="grid">
+          {% for col in features %}
+            <div class="field">
+              <div class="label-row">
+                <label for="{{ col }}">{{ field_info[col][0] if col in field_info else col }}</label>
+                {% if col in field_info %}
+                  <span class="tip">?<span class="tip-text">{{ field_info[col][1] }}</span></span>
+                {% endif %}
+              </div>
+
+                {% if col == 'FastingBS' %}
+                {% set fbs_val = submitted_values.get(col, '0') | string %}
+                <select id="{{ col }}" name="{{ col }}">
+                  <option value="0" {% if fbs_val not in ['1', '1.0'] %}selected{% endif %}>No (≤ 120 mg/dL)</option>
+                  <option value="1" {% if fbs_val in ['1', '1.0'] %}selected{% endif %}>Yes (&gt; 120 mg/dL)</option>
+                </select>
+              {% elif col in num_cols %}
+                <input
+                  type="number"
+                  step="any"
+                  id="{{ col }}"
+                  name="{{ col }}"
+                  value="{{ submitted_values.get(col, num_defaults.get(col, 0)) }}"
+                  required
+                />
+              {% elif cat_options.get(col) %}
+                <select id="{{ col }}" name="{{ col }}">
+                  {% for opt in cat_options[col] %}
+                    <option value="{{ opt }}" {% if submitted_values.get(col) == opt %}selected{% endif %}>
+                      {{ option_labels[opt] if opt in option_labels else opt }}
+                    </option>
+                  {% endfor %}
+                </select>
+              {% else %}
+                <input
+                  type="text"
+                  id="{{ col }}"
+                  name="{{ col }}"
+                  value="{{ submitted_values.get(col, '') }}"
+                  required
+                />
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="actions">
+          <a href="/" class="btn-reset">Reset Defaults</a>
+          <button type="submit" class="btn-predict">Analyze Health Risk →</button>
+        </div>
+      </form>
+    </main>
+
+    <footer>
+      Educational ML project only — not a substitute for professional medical advice.
+    </footer>
+  </div>
+    <script>
+    document.querySelectorAll('.bar-fill').forEach(el => {
+      el.style.width = el.dataset.width + '%';
+    });
+  </script>
+</body>
+</body>
+</html>
